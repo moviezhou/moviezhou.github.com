@@ -135,16 +135,16 @@ const jsonLd = {
         )
       }
     </nav>
-    <p class="kbd-hint mono">Use <kbd>J</kbd> / <kbd>K</kbd> or <kbd>←</kbd> <kbd>→</kbd> to navigate</p>
+    <p class="kbd-hint mono">Use <kbd>J</kbd> / <kbd>K</kbd> to navigate</p>
   </main>
 
   <Footer slot="footer" />
 
   <script slot="scripts" define:vars={{ prevUrl: prev ? postPath(prev) : null, nextUrl: next ? postPath(next) : null }}>
     addEventListener('keydown', (e) => {
-      if (e.target.matches('input,textarea')) return;
-      if (['ArrowLeft', 'j', 'J'].includes(e.key) && prevUrl) location.href = prevUrl;
-      if (['ArrowRight', 'k', 'K'].includes(e.key) && nextUrl) location.href = nextUrl;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target?.closest?.('input, textarea, select, button, a, [contenteditable], dialog, [role="dialog"]')) return;
+      if (['j', 'J'].includes(e.key) && prevUrl) location.href = prevUrl;
+      if (['k', 'K'].includes(e.key) && nextUrl) location.href = nextUrl;
     });
   </script>
 </BaseLayout>
