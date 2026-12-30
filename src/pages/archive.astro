@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import {
+  SITE,
+  groupPostsByYear,
+  postPath,
+  formatListDate,
+  primaryTag,
+  yearRange,
+  cjkSpacing,
+  type BlogPost,
+} from '../lib/posts';
+
+const posts = (await getCollection('blog')).filter((p) => !p.data.title.startsWith('draft'));
+const groups = groupPostsByYear(posts);
+const years = [...groups.keys()].sort((a, b) => b - a);
+
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    alternateName: SITE.author,
+    url: SITE.url,
+    description: SITE.description,
+    inLanguage: 'zh-CN',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: SITE.author,
+    url: SITE.url,
+  },
+];
+---
+
+<BaseLayout title="Archive" description="Writing since 2009"><Header slot="header" /><main>    <section class="section wrap archive-section" id="writing">
+      <div class="section-head">
+        <span class="num">§ 01</span>
+        <h2>The archive</h2>
+        <span class="aside mono">{posts.length} entries · {yearRange(posts)}</span>
+      </div>
+
+      {
+        years.map((year) => (
+          <div class="year-group">
+            <div class="year-label">{year}</div>
+            <div class="posts">
+              {groups.get(year)?.map((post: BlogPost) => (
+                <a class="post-row" href={postPath(post)}>
+                  <span class="date">{formatListDate(post.data.date)}</span>
+                  <span class="title">{cjkSpacing(post.data.title)}</span>
+                  <span class="tag">{primaryTag(post.data.tags)}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+</main><Footer slot="footer" /></BaseLayout>
